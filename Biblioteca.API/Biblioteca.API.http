@@ -1,0 +1,38 @@
+@Biblioteca_HostAddress = http://localhost:5215
+
+### Listar todos os livros (retorna 200 OK com [] quando vazio)
+GET {{Biblioteca_HostAddress}}/api/livros
+Accept: application/json
+
+### Cadastrar livro (201 Created)
+POST {{Biblioteca_HostAddress}}/api/livros
+Content-Type: application/json
+
+{
+  "titulo": "Dom Casmurro",
+  "autor": "Machado de Assis",
+  "anoPublicacao": 1899,
+  "disponivel": true
+}
+
+### Consultar livro por ID (200 OK)
+GET {{Biblioteca_HostAddress}}/api/livros/1
+Accept: application/json
+
+### Atualizar livro (204 No Content)
+PUT {{Biblioteca_HostAddress}}/api/livros/1
+Content-Type: application/json
+
+{
+  "titulo": "Dom Casmurro",
+  "autor": "Machado de Assis",
+  "anoPublicacao": 1899,
+  "disponivel": false
+}
+
+### Excluir livro (204 No Content)
+DELETE {{Biblioteca_HostAddress}}/api/livros/1
+
+### Documento OpenAPI (.NET 10)
+GET {{Biblioteca_HostAddress}}/openapi/v1.json
+Accept: application/json
