@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-biblioteca-livros`  
 **Created**: 2026-12-09  
-**Status**: Draft  
+**Status**: Clarified  
 
 ## 1. Contexto e Objetivo
 
@@ -99,3 +99,25 @@ Uma biblioteca deseja gerenciar os livros disponíveis em seu acervo por meio de
 - Autenticação, autorização ou controle de acesso.
 - Banco de dados relacional/NoSQL ou Entity Framework Core.
 - Interface gráfica (frontend).
+
+## 7. Clarifications (`/speckit.clarify`)
+
+As ambiguidades identificadas na especificação inicial foram resolvidas abaixo e incorporadas ao contrato da API:
+
+1. **Normalização de espaços em `Titulo` e `Autor`**:
+   - Strings compostas apenas por espaços (ex.: `"   "`) são rejeitadas com `400 Bad Request`.
+   - Para strings válidas, espaços extras nas extremidades são removidos com `Trim()` antes de armazenar e comparar duplicidade, evitando que `"Dom Casmurro"` e `"  dom casmurro  "` sejam aceitos como livros distintos.
+2. **Geração e imutabilidade do `Id`**:
+   - O `Id` é gerado sequencialmente pelo repositório em memória a partir de `1` (`1, 2, 3, ...`), sem reutilização de IDs excluídos durante a execução da aplicação.
+   - Os DTOs de entrada (`CriarLivroRequest` e `AtualizarLivroRequest`) não possuem campo `Id`, garantindo que o identificador nunca possa ser informado ou alterado pelo cliente.
+3. **Valor padrão de `Disponivel` no cadastro (`POST /api/livros`)**:
+   - O campo `Disponivel` aceita `true` ou `false`. Caso não seja enviado no payload JSON de criação, assume o valor padrão `true` (livro disponível ao ingressar no acervo).
+4. **Precedência entre `404 Not Found` e validação na atualização (`PUT /api/livros/{id}`)**:
+   - Para payloads estruturalmente válidos (JSON válido), o serviço verifica primeiro se o livro existe pelo `id` informado (retornando `404 Not Found` caso não exista), depois valida as regras de negócio de domínio (`400 Bad Request`) e, por fim, verifica duplicidade contra outros registros (`409 Conflict`).
+   - Payloads malformados ou com corpo ausente retornam `400 Bad Request` automaticamente pelo pipeline do ASP.NET Core.
+5. **Comparação de `AnoPublicacao` com o ano atual**:
+   - Utiliza o ano corrente do relógio local da aplicação (`DateTime.Now.Year`), rejeitando qualquer valor `<= 0` ou `> anoAtual` com `400 Bad Request`.
+6. **Formato de respostas de erro e ordenação na listagem**:
+   - Erros (`400`, `404`, `409`) retornam `ProblemDetails` (`application/problem+json`) contendo `title`, `status` e `detail`.
+   - A listagem `GET /api/livros` retorna os livros ordenados de forma determinística por `Id` crescente.
+
