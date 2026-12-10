@@ -1,0 +1,7 @@
+{
+  "activeFeature": "001-biblioteca-livros",
+  "specPath": "specs/001-biblioteca-livros/spec.md",
+  "planPath": "specs/001-biblioteca-livros/plan.md",
+  "tasksPath": "specs/001-biblioteca-livros/tasks.md",
+  "constitutionPath": ".specify/memory/constitution.md"
+}
