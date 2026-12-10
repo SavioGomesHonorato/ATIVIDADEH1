@@ -60,6 +60,7 @@ Biblioteca.sln
   - Retorna cópias (snapshots) em `ListarTodos()` e `ObterPorId(int id)` para evitar mutação acidental de referências internas fora do lock.
   - Ordena `ListarTodos()` por `Id` crescente.
   - Compara `Titulo` e `Autor` usando `StringComparison.OrdinalIgnoreCase` após `Trim()`, ignorando o próprio `ignorarId` em cenários de atualização.
+  - Em `Adicionar` e `Atualizar`, reforça a verificação de unicidade `(Titulo, Autor)` dentro do mesmo bloco `lock (_lock)` para eliminar condições de corrida (TOCTOU) sob requisições simultâneas, lançando `LivroDuplicadoException` em caso de conflito.
   - Ao atualizar, preserva o `Id` original do registro armazenado.
 
 ### 4.3 `Biblioteca.Application`
@@ -93,6 +94,7 @@ Biblioteca.sln
   - `builder.Services.AddSingleton<ILivroRepository, LivroRepository>();`
   - `builder.Services.AddScoped<ILivroService, LivroService>();`
   - `app.UseExceptionHandler();`
+  - Não incluir `app.UseAuthorization()` (fora de escopo) nem forçar redirecionamento HTTPS em ambiente de desenvolvimento para evitar falhas em clientes HTTP locais.
   - `app.MapOpenApi();` (habilitado para facilitar validação da especificação OpenAPI em `/openapi/v1.json`).
   - `app.MapControllers();`
 
